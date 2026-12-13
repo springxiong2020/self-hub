@@ -98,7 +98,9 @@
 
         <el-table-column align="center" label="标题" prop="title">
           <template #default="{ row }">
-            <el-link :href="row.link" target="_blank">{{ row.title }}</el-link>
+            <el-text truncated>
+              <el-link :href="row.link" target="_blank">{{ row.title }}</el-link>
+            </el-text>
           </template>
         </el-table-column>
 

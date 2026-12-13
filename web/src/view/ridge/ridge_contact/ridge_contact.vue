@@ -163,12 +163,16 @@
         </el-table-column>
 
         <el-table-column align="center" label="好友状态" prop="status">
-          <template #default="{ row }">{{ statusMap[row.status] }} </template>
+          <template #default="{ row }"
+            ><el-tag :type="statusMap[row.status]?.extend">
+              {{ statusMap[row.status]?.label }}
+            </el-tag>
+          </template>
         </el-table-column>
 
         <el-table-column align="center" label="分析豁免" prop="isExempt">
           <template #default="{ row }">
-            <el-tag :type="tagTypeMap[row.isExempt]">
+            <el-tag :type="row.status===0&&row.isExempt===0?'info':tagTypeMap[row.isExempt]">
               {{ formatBoolean(row.isExempt) }}
             </el-tag>
           </template>
@@ -257,7 +261,8 @@
         <el-form-item label="备注" prop="notes">
           <el-input
             v-model="formData.notes"
-            :clearable="true"
+            type="textarea"
+            :rows="4"
             placeholder="请输入备注"
           />
         </el-form-item>
@@ -378,6 +383,16 @@
       :before-close="closeDetailShow"
       title="详情"
     >
+      <dl class="contact-durations" aria-label="关系时长">
+        <div
+          v-for="{ field, label } in detailDurationFields"
+          :key="field"
+          class="contact-durations__item"
+        >
+          <dt>{{ label }}</dt>
+          <dd>{{ formatElapsedDays(detailForm[field], detailOpenedAt) }}</dd>
+        </div>
+      </dl>
       <el-descriptions :column="1" border>
         <el-descriptions-item label="ID">
           {{ detailForm.id }}
@@ -398,7 +413,7 @@
           {{ tagMap[detailForm.tagId] }}
         </el-descriptions-item>
         <el-descriptions-item label="备注">
-          {{ detailForm.notes }}
+          <div class="contact-notes">{{ detailForm.notes }}</div>
         </el-descriptions-item>
         <el-descriptions-item label="排序值">
           {{ detailForm.sortOrder }}
@@ -416,7 +431,7 @@
           {{ formatDate(detailForm.chatOnlySince, 'yyyy-MM-dd') || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="当前好友状态">
-          {{ statusMap[detailForm.status] }}
+          {{ statusMap[detailForm.status]?.label }}
         </el-descriptions-item>
         <el-descriptions-item label="是否分析豁免">
           {{ formatBoolean(detailForm.isExempt) }}
@@ -791,12 +806,43 @@
   }
 
   const detailForm = ref({})
+  const detailOpenedAt = ref(new Date())
+  const detailDurationFields = [
+    { field: 'friendedAt', label: '距好友添加' },
+    { field: 'lastChatAt', label: '距上次聊天' },
+    { field: 'lastInteractionAt', label: '距上次互动' },
+    { field: 'chatOnlySince', label: '距置仅聊天' }
+  ]
+
+  const formatElapsedDays = (value, now) => {
+    if (!value) return '-'
+
+    // 将本地日期转为 UTC 午夜，按日历日计算，避免夏令时影响。
+    const startDay = Date.parse(formatDate(value, 'yyyy-MM-dd'))
+    const currentDay = Date.parse(formatDate(now, 'yyyy-MM-dd'))
+    const totalDays = (currentDay - startDay) / 86400000
+    if (!Number.isFinite(totalDays) || totalDays < 0) return '-'
+    if (totalDays === 0) return '0 天'
+
+    const years = Math.floor(totalDays / 360)
+    const months = Math.floor((totalDays % 360) / 30)
+    const days = totalDays % 30
+    const parts = []
+    if (years) parts.push(`${years} 年`)
+    if (months) parts.push(` ${months} 个月`)
+    if (days) {
+      if (years || months) parts.push('零')
+      parts.push(` ${days} 天`)
+    }
+    return parts.join('').trim()
+  }
 
   // 查看详情控制标记
   const detailShow = ref(false)
 
   // 打开详情弹窗
   const openDetailShow = () => {
+    detailOpenedAt.value = new Date()
     detailShow.value = true
   }
 
@@ -875,9 +921,9 @@
 
     const list = []
     const map = {}
-    dataList.forEach(({ value, label }) => {
+    dataList.forEach(({ value, label, extend }) => {
       list.push({ value, label })
-      map[value] = label
+      map[value] = { label, extend }
     })
 
     statusList.value = list
@@ -912,6 +958,45 @@
 </script>
 
 <style scoped>
+  .contact-durations {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: var(--el-fill-color-light);
+  }
+
+  .contact-durations__item {
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--el-border-color-darker);
+  }
+
+  .contact-durations__item dt {
+    color: var(--el-text-color-regular);
+    font-size: 12px;
+  }
+
+  .contact-durations__item dd {
+    margin: 4px 0 0;
+    color: var(--el-text-color-primary);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 768px) {
+    .contact-durations {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .contact-notes {
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+  }
   .birthday-leap {
     margin-left: 16px;
   }

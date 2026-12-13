@@ -72,6 +72,7 @@ func validateContactBirthday(contact *ridge.RidgeContact) error {
 		return errors.New("生日不能晚于今天")
 	}
 	contact.Birthday = &value
+
 	return nil
 }
 

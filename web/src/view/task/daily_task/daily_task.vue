@@ -55,7 +55,11 @@
         <el-table-column align="center" type="selection" width="55" />
         <el-table-column align="center" label="ID" prop="id" width="55" />
         <el-table-column align="center" label="任务名称" prop="name" />
-        <el-table-column align="center" label="任务描述" prop="description" />
+        <el-table-column align="center" label="任务描述" prop="description" >
+          <template #default="{ row }">
+            <el-text truncated>{{ row.description }}</el-text>
+          </template>
+        </el-table-column>
         <el-table-column align="center" label="是否启用" prop="isActive">
           <template #default="{ row }">
             <el-tag :type="tagTypeMap[row.isActive]">

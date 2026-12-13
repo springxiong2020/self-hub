@@ -13,7 +13,9 @@
   const formData = ref([])
   const finishDate = ref(new Date())
   const showDialog = ref(false)
-
+  const disabledDate = (time) => {
+    return time.getTime() > Date.now()
+  }
   const openDialog = async () => {
     finishDate.value = new Date()
     formData.value = props.dailyTasks.map(
@@ -70,6 +72,7 @@
             type="date"
             placeholder="请选择完成日期"
             :clearable="false"
+            :disabled-date="disabledDate"
           />
         </el-form-item>
       </div>

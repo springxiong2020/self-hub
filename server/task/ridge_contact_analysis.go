@@ -4,22 +4,13 @@ import (
 	"errors"
 	"time"
 
+	"github.com/springbear2020/self-hub/server/constants"
 	"github.com/springbear2020/self-hub/server/model/ridge"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
 var ridgeAnalysisLocation = time.FixedZone("Asia/Shanghai", 8*60*60)
-
-const (
-	contactNormal   = 0
-	contactChatOnly = 1
-
-	contactActionNone       uint = 0
-	contactActionChatOnly   uint = 1
-	contactActionDelete     uint = 2
-	contactActionSupplement uint = 3
-)
 
 // AnalyzeRidgeContacts 分析指定用户的联系人，更新建议，并在重新联系后恢复后台好友状态。
 //
@@ -38,8 +29,8 @@ const (
 // 正常好友（status = 0）：
 //   - 有最近联系时间时以其起算；两个联系时间均无记录时，以 friended_at 起算。
 //   - 起算时间仍缺失时，suggested_action = 3（补充资料）。
-//   - 距起算时间严格超过 90 天，suggested_action = 1（设为仅聊天）；
-//     恰好 90 天及以内，suggested_action = 0（无建议），同时清除失效的旧建议。
+//   - 距起算时间严格超过 180 天，suggested_action = 1（设为仅聊天）；
+//     恰好 180 天及以内，suggested_action = 0（无建议），同时清除失效的旧建议。
 //   - 这里只生成建议，不自动将正常好友设为仅聊天，也不自动开始观察期。
 //
 // 仅聊天好友（status = 1），严格按以下顺序判断：
@@ -79,7 +70,7 @@ func AnalyzeRidgeContacts(db *gorm.DB, uid uint, now time.Time) error {
 
 		var contacts []ridge.RidgeContact
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("user_id = ? AND is_exempt = ? AND status IN ?", uid, 0, []int{contactNormal, contactChatOnly}).
+			Where("user_id = ? AND is_exempt = ? AND status IN ?", uid, 0, []int{constants.ContactNormal, constants.ContactChatOnly}).
 			Order("id").Find(&contacts).Error; err != nil {
 			return err
 		}
@@ -94,7 +85,7 @@ func AnalyzeRidgeContacts(db *gorm.DB, uid uint, now time.Time) error {
 				"updated_at":       now,
 			}
 			if restore {
-				updates["status"] = contactNormal
+				updates["status"] = constants.ContactNormal
 				updates["chat_only_since"] = nil
 			}
 			if err := tx.Model(&ridge.RidgeContact{}).Where("user_id = ? AND id = ?", uid, contact.Id).Updates(updates).Error; err != nil {
@@ -112,29 +103,29 @@ func analyzeRidgeContact(contact ridge.RidgeContact, now time.Time) (action uint
 		latest = contact.LastInteractionAt
 	}
 
-	if contact.Status != nil && *contact.Status == contactChatOnly {
+	if contact.Status != nil && *contact.Status == constants.ContactChatOnly {
 		if !validContactTime(contact.ChatOnlySince) {
-			return contactActionSupplement, false
+			return constants.ContactActionSupplement, false
 		}
 		if validContactTime(latest) && latest.After(*contact.ChatOnlySince) {
-			return contactActionNone, true
+			return constants.ContactActionNone, true
 		}
 		if now.Sub(*contact.ChatOnlySince) >= 180*24*time.Hour {
-			return contactActionDelete, false
+			return constants.ContactActionDelete, false
 		}
-		return contactActionNone, false
+		return constants.ContactActionNone, false
 	}
 
 	if !validContactTime(latest) {
 		latest = contact.FriendedAt
 	}
 	if !validContactTime(latest) {
-		return contactActionSupplement, false
+		return constants.ContactActionSupplement, false
 	}
-	if now.Sub(*latest) > 90*24*time.Hour {
-		return contactActionChatOnly, false
+	if now.Sub(*latest) > 180*24*time.Hour {
+		return constants.ContactActionChatOnly, false
 	}
-	return contactActionNone, false
+	return constants.ContactActionNone, false
 }
 
 func validContactTime(value *time.Time) bool {

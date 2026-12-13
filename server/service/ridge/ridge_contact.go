@@ -1,6 +1,7 @@
 package ridge
 
 import (
+	"github.com/springbear2020/self-hub/server/constants"
 	"github.com/springbear2020/self-hub/server/global"
 	"github.com/springbear2020/self-hub/server/model/ridge"
 	"github.com/springbear2020/self-hub/server/model/ridge/request"
@@ -32,6 +33,11 @@ func (poService *RidgeContactService) UpdateRidgeContact(uid uint, po ridge.Ridg
 	if err = validateContactBirthday(&po); err != nil {
 		return err
 	}
+	// 分析豁免时操作建议设置为无
+	if po.IsExempt != nil && *po.IsExempt == constants.ContactExempted {
+		po.SuggestedAction = constants.ContactActionNone
+	}
+
 	// Updates(struct)会跳过nil/false，生日必须支持清空及农历切回公历。
 	return global.GVA_DB.Transaction(func(tx *gorm.DB) error {
 		query := tx.Model(&ridge.RidgeContact{}).Where("user_id = ? AND id = ?", uid, po.Id)

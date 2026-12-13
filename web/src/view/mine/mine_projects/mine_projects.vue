@@ -88,7 +88,11 @@
           </template>
         </el-table-column>
 
-        <el-table-column align="center" label="核心技术" prop="technology" />
+        <el-table-column align="center" label="核心技术" prop="technology">
+          <template #default="{ row }">
+            <el-text truncated>{{ row.technology }}</el-text>
+          </template>
+        </el-table-column>
 
         <el-table-column align="center" label="开始时间" prop="startDate">
           <template #default="{ row }"
