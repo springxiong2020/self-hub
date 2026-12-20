@@ -21,6 +21,7 @@ func (s *DailyTaskRouter) InitDailyTaskRouter(Router *gin.RouterGroup, PublicRou
 		dailyTaskRouterWithoutRecord.GET("findDailyTask", dailyTaskApi.FindDailyTask)
 		dailyTaskRouterWithoutRecord.GET("getDailyTaskList", dailyTaskApi.GetDailyTaskList)
 		dailyTaskRouterWithoutRecord.GET("listActiveTaskList", dailyTaskApi.ListActiveTaskList)
+		dailyTaskRouterWithoutRecord.GET("listUncompletedActiveTaskList", dailyTaskApi.ListUncompletedActiveTaskList)
 	}
 
 	dailyTaskRouterWithoutAuth := PublicRouter.Group("dailyTask")

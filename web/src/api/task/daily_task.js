@@ -54,3 +54,11 @@ export const listActiveTaskList = () => {
     method: 'get'
   })
 }
+
+export const listUncompletedActiveTaskList = (params) => {
+  return service({
+    url: '/dailyTask/listUncompletedActiveTaskList',
+    method: 'get',
+    params
+  })
+}

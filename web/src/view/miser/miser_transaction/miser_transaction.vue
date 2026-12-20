@@ -56,9 +56,9 @@
           type="primary"
           icon="CirclePlus"
           @click="handleTransactionsBatch"
-          >流水
+          >批增
         </el-button>
-        <el-button icon="plus" @click="openDialog()">新增</el-button>
+        <el-button icon="plus" @click="openDialog()">单增</el-button>
         <el-button
           icon="delete"
           :disabled="!multipleSelection.length"

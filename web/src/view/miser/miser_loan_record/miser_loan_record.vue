@@ -106,9 +106,7 @@
           :formatter="formatterAmount"
         />
         <el-table-column align="center" label="归还日期" prop="repayDate">
-          <template #default="{ row }"
-            >{{ formatDate(row.repayDate, 'yyyy-MM-dd') }}
-          </template>
+          <template #default="{ row }">{{ formatRepayDate(row) }} </template>
         </el-table-column>
         <el-table-column
           align="center"
@@ -306,7 +304,7 @@
           {{ formatAmount(detailForm.lendAmount) }}
         </el-descriptions-item>
         <el-descriptions-item label="归还日期">
-          {{ formatDate(detailForm.repayDate, 'yyyy-MM-dd') }}
+          {{ formatRepayDate(detailForm) }}
         </el-descriptions-item>
         <el-descriptions-item label="归还金额">
           {{ formatAmount(detailForm.repayAmount) }}
@@ -760,6 +758,13 @@
     }
 
     return parts.join('').trim()
+  }
+  // 归还日期
+  const formatRepayDate = ({ fundStatus, repayDate }) => {
+    if (fundStatus !== miserLoanCfgMap.repaid || !repayDate) {
+      return '-'
+    }
+    return formatDate(repayDate, 'yyyy-MM-dd')
   }
 
   // 资金状态

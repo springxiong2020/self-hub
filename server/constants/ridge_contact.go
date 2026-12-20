@@ -1,8 +1,10 @@
 package constants
 
 const (
-	ContactNormal   = 0
-	ContactChatOnly = 1
+	ContactNormal    = 0
+	ContactHideTheir = 1
+	ContactHideMine  = 2
+	ContactChatOnly  = 3
 
 	ContactActionNone       uint = 0
 	ContactActionChatOnly   uint = 1

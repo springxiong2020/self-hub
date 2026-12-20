@@ -68,6 +68,11 @@
           </template>
         </el-table-column>
         <el-table-column align="center" label="排序值" prop="sort" />
+        <el-table-column align="center" label="计量单位" prop="unit">
+          <template #default="{ row }">
+            <span>{{ row.unit || '-' }}</span>
+          </template>
+        </el-table-column>
         <el-table-column align="center" label="数值范围" prop="minValue">
           <template #default="{ row }">
             <span>{{ formatValueRange(row) }}</span>
@@ -153,6 +158,14 @@
             placeholder="请输入任务描述"
           />
         </el-form-item>
+        <el-form-item label="计量单位" prop="unit">
+          <el-input
+            v-model="formData.unit"
+            :clearable="true"
+            maxlength="16"
+            placeholder="请输入计量单位，如：次、分钟、公里"
+          />
+        </el-form-item>
         <el-form-item label="是否启用" prop="isActive">
           <el-switch
             v-model="formData.isActiveBool"
@@ -213,6 +226,9 @@
         <el-descriptions-item label="排序值">
           {{ detailForm.sort }}
         </el-descriptions-item>
+        <el-descriptions-item label="计量单位">
+          {{ detailForm.unit || '-' }}
+        </el-descriptions-item>
         <el-descriptions-item label="数值范围">
           <span>{{ formatValueRange(detailForm) }}</span>
         </el-descriptions-item>
@@ -253,6 +269,7 @@
   const formData = ref({
     name: '',
     description: '',
+    unit: '',
     isActive: 1,
     sort: 1,
     minValue: 1,
@@ -480,6 +497,7 @@
     formData.value = {
       name: '',
       description: '',
+      unit: '',
       isActive: 1,
       sort: 1,
       minValue: 1,

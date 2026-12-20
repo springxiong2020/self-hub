@@ -97,6 +97,7 @@ CREATE TABLE `daily_tasks` (
   `user_id` int NOT NULL DEFAULT '0' COMMENT '用户 ID',
   `name` varchar(64) NOT NULL DEFAULT '' COMMENT '任务名称',
   `description` varchar(256) NOT NULL DEFAULT '' COMMENT '任务描述',
+  `unit` varchar(16) NOT NULL DEFAULT '' COMMENT '计量单位',
   `is_active` tinyint(1) NOT NULL DEFAULT '1' COMMENT '是否启用(1-启用,0-禁用)',
   `sort` int NOT NULL DEFAULT '0' COMMENT '排序值',
   `min_value` int NOT NULL DEFAULT '1' COMMENT '计数值最小值',
@@ -113,7 +114,7 @@ CREATE TABLE `daily_tasks` (
 
 LOCK TABLES `daily_tasks` WRITE;
 /*!40000 ALTER TABLE `daily_tasks` DISABLE KEYS */;
-INSERT INTO `daily_tasks` VALUES (1,3,'早起打卡','每天早上7点前起床',1,1,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(2,3,'跑步','每天至少跑步 3 公里',1,2,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(3,3,'阅读','每天阅读 30 分钟以上',1,3,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(4,1,'喝水','每天至少喝 8 杯水',1,1,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(5,1,'写日记','每天写 200 字以上的日记',1,2,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09');
+INSERT INTO `daily_tasks` VALUES (1,3,'早起打卡','每天早上7点前起床','次',1,1,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(2,3,'跑步','每天至少跑步 3 公里','公里',1,2,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(3,3,'阅读','每天阅读 30 分钟以上','分钟',1,3,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(4,1,'喝水','每天至少喝 8 杯水','杯',1,1,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09'),(5,1,'写日记','每天写 200 字以上的日记','字',1,2,1,1,'2025-09-25 10:23:09','2025-09-25 10:23:09');
 /*!40000 ALTER TABLE `daily_tasks` ENABLE KEYS */;
 UNLOCK TABLES;
 

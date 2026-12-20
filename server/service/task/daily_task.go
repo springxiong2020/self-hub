@@ -73,6 +73,19 @@ func (dailyTaskService *DailyTaskService) GetDailyTaskInfoList(uid uint, info re
 	return dailyTasks, total, err
 }
 
+func (dailyTaskService *DailyTaskService) ListUncompletedActiveTaskList(uid uint, finishDate string) (list []task.DailyTask, err error) {
+	completedTaskIds := global.GVA_DB.Model(&task.DailyTaskCompletion{}).
+		Select("task_id").
+		Where("user_id = ? AND finish_date = ?", uid, finishDate)
+
+	err = global.GVA_DB.
+		Where("user_id = ? AND is_active = ?", uid, constants.AssertionYes).
+		Where("id NOT IN (?)", completedTaskIds).
+		Order("`sort` desc, id desc").
+		Find(&list).Error
+	return
+}
+
 func (dailyTaskService *DailyTaskService) ListActiveTaskList(uid uint) (list []task.DailyTask, err error) {
 	err = global.GVA_DB.Where("user_id = ? AND is_active = ?", uid, constants.AssertionYes).Order("`sort` desc, id desc").Find(&list).Error
 	if err != nil {

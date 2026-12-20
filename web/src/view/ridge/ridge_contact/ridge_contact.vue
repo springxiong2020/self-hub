@@ -310,7 +310,7 @@
           />
         </el-form-item>
         <el-form-item label="好友状态" prop="status">
-          <el-select v-model="formData.status" class="input-select">
+          <el-select v-model="formData.status" class="input-select" @change="handleStatusChange">
             <el-option
               v-for="c in statusList"
               :label="c.label"
@@ -914,6 +914,13 @@
   }
 
   // 状态
+  const statusEnum = {
+    normal: 0,
+    hideTheir: 1,
+    hideMine: 2,
+    chatOnly: 3,
+    deleted: 4
+  }
   const statusList = ref([])
   const statusMap = ref({})
   const fetchStatusList = async () => {
@@ -928,6 +935,14 @@
 
     statusList.value = list
     statusMap.value = map
+  }
+  const handleStatusChange = (value) => {
+    const arr = [statusEnum.hideTheir, statusEnum.hideMine, statusEnum.chatOnly]
+    if (arr.indexOf(value) !== -1) {
+      formData.value.chatOnlySince = new Date()
+    } else {
+      formData.value.chatOnlySince = undefined
+    }
   }
 
   // 操作

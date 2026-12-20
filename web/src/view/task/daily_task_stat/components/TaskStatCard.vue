@@ -42,9 +42,11 @@
     }
   })
 
+  const unit = computed(() => props.task.unit || '')
+
   const ariaLabel = computed(() => {
     const { doneDays, total, rate } = stats.value
-    return `${props.task.name}，${props.period.label}，打卡 ${doneDays} 天，累计计数 ${total}，完成率 ${rate}%`
+    return `${props.task.name}，${props.period.label}，打卡 ${doneDays} 天，累计计数 ${total}${unit.value}，完成率 ${rate}%`
   })
 </script>
 
@@ -62,7 +64,7 @@
           <span class="metric-label">打卡天数</span>
         </div>
         <div class="metric">
-          <span class="metric-value">{{ stats.total }}</span>
+          <span class="metric-value">{{ stats.total }}{{ unit }}</span>
           <span class="metric-label">累计计数</span>
         </div>
         <div class="metric">

@@ -1,6 +1,8 @@
 package task
 
 import (
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"github.com/springbear2020/self-hub/server/global"
 	"github.com/springbear2020/self-hub/server/model/common/response"
@@ -111,6 +113,28 @@ func (dailyTaskApi *DailyTaskApi) GetDailyTaskList(c *gin.Context) {
 		Page:     pageInfo.Page,
 		PageSize: pageInfo.PageSize,
 	}, "获取成功", c)
+}
+
+func (dailyTaskApi *DailyTaskApi) ListUncompletedActiveTaskList(c *gin.Context) {
+	finishDate := c.Query("finishDate")
+	if finishDate == "" {
+		response.FailWithMessage("finishDate 不能为空", c)
+		return
+	}
+	if _, err := time.Parse("2006-01-02", finishDate); err != nil {
+		response.FailWithMessage("finishDate 格式错误，应为 yyyy-MM-dd", c)
+		return
+	}
+
+	uid := utils.GetUserID(c)
+	dailyTasks, err := dailyTaskService.ListUncompletedActiveTaskList(uid, finishDate)
+	if err != nil {
+		global.GVA_LOG.Error("查询失败!", zap.Error(err))
+		response.FailWithMessage("查询失败:"+err.Error(), c)
+		return
+	}
+
+	response.OkWithData(dailyTasks, c)
 }
 
 func (dailyTaskApi *DailyTaskApi) ListActiveTaskList(c *gin.Context) {

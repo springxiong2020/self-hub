@@ -32,6 +32,7 @@
 
   const appStore = useAppStore()
   const isDark = computed(() => appStore.isDark)
+  const unit = computed(() => props.task.unit || '')
   const reduceMotion =
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -226,7 +227,7 @@
           if (item.value == null) {
             valueText = '未到日期'
           } else if (item.value > 0) {
-            valueText = `计数 ${item.value}`
+            valueText = `计数 ${item.value}${unit.value}`
           }
           return tooltipHtml(item.dateLabel, valueText, item.remark)
         }
@@ -321,7 +322,7 @@
           if (item.value == null) {
             valueText = '未到日期'
           } else if (item.value > 0) {
-            valueText = `计数 ${item.value}`
+            valueText = `计数 ${item.value}${unit.value}`
           }
           return tooltipHtml(
             item.dateLabel,
@@ -433,7 +434,7 @@
           const date = parseDateKey(value[0])
           return tooltipHtml(
             `${formatMonthDay(date)} ${formatWeekday(date)}`,
-            `计数 ${item.count}`,
+            `计数 ${item.count}${unit.value}`,
             item.remark,
             '点击查看该周'
           )

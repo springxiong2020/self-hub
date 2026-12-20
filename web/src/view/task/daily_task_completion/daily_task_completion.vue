@@ -74,7 +74,11 @@
             >{{ formatDate(row.finishDate, 'yyyy-MM-dd') }}
           </template>
         </el-table-column>
-        <el-table-column align="center" label="计数值" prop="countValue" />
+        <el-table-column align="center" label="计数值" prop="countValue">
+          <template #default="{ row }">
+            {{ formatCountValue(row.countValue, row.taskId) }}
+          </template>
+        </el-table-column>
         <el-table-column align="center" label="完成说明" prop="remark">
           <template #default="{ row }">
             <multiline-text :text="row.remark" />
@@ -150,7 +154,7 @@
             <el-option
               v-for="task in dailyTaskList"
               :key="task.id"
-              :label="task.name"
+              :label="formatTaskOptionLabel(task)"
               :value="task.id"
             />
           </el-select>
@@ -175,13 +179,18 @@
           />
         </el-form-item>
         <el-form-item label="计数值" prop="countValue">
-          <el-input-number
-            v-model="formData.countValue"
-            :min="countValueRange[0]"
-            :max="countValueRange[1]"
-            :precision="0"
-            placeholder="计数值"
-          />
+          <div class="count-value-input">
+            <el-input-number
+              v-model="formData.countValue"
+              :min="countValueRange[0]"
+              :max="countValueRange[1]"
+              :precision="0"
+              :placeholder="currentTaskUnit ? `计数值（${currentTaskUnit}）` : '计数值'"
+            />
+            <span v-if="currentTaskUnit" class="count-value-unit">
+              {{ currentTaskUnit }}
+            </span>
+          </div>
         </el-form-item>
       </el-form>
     </el-drawer>
@@ -206,7 +215,7 @@
           {{ formatDate(detailForm.finishDate, 'yyyy-MM-dd') }}
         </el-descriptions-item>
         <el-descriptions-item label="计数值">
-          {{ detailForm.countValue }}
+          {{ formatCountValue(detailForm.countValue, detailForm.taskId) }}
         </el-descriptions-item>
         <el-descriptions-item label="完成说明">
           <multiline-text :text="detailForm.remark" />
@@ -221,11 +230,7 @@
     </el-drawer>
 
     <!-- 批量新增 -->
-    <task-completion-dialog
-      ref="completionRef"
-      :daily-tasks="dailyTaskList"
-      @refresh="getTableData"
-    />
+    <task-completion-dialog ref="completionRef" @refresh="getTableData" />
   </div>
 </template>
 
@@ -537,6 +542,21 @@
     return [minValue, maxValue]
   })
 
+  // 当前任务计量单位
+  const currentTaskUnit = computed(() => {
+    return dailyTaskUnitMap.value[formData.value.taskId] || ''
+  })
+
+  // 任务下拉展示（附带计量单位）
+  const formatTaskOptionLabel = ({ name, unit }) => {
+    return unit ? `${name}（${unit}）` : name
+  }
+
+  // 计数值展示（附带计量单位）
+  const formatCountValue = (countValue, taskId) => {
+    return `${countValue ?? ''}${dailyTaskUnitMap.value[taskId] || ''}`
+  }
+
   // 日期可选范围
   const disabledDate = (time) => {
     return time.getTime() > Date.now()
@@ -545,6 +565,7 @@
   // 任务列表
   const dailyTaskList = ref([])
   const dailyTaskMap = ref({})
+  const dailyTaskUnitMap = ref({})
   const fetchTaskList = async () => {
     const { code, data } = await listActiveTaskList()
     if (code === 0) {
@@ -553,9 +574,14 @@
         map[id] = name
         return map
       }, {})
+      dailyTaskUnitMap.value = data.reduce((map, { id, unit }) => {
+        map[id] = unit || ''
+        return map
+      }, {})
     } else {
       dailyTaskList.value = []
       dailyTaskMap.value = {}
+      dailyTaskUnitMap.value = {}
     }
   }
 
@@ -563,3 +589,21 @@
     await fetchTaskList()
   })
 </script>
+
+<style scoped lang="scss">
+  .count-value-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-value-unit {
+    font-size: 14px;
+    color: var(--el-text-color-secondary);
+  }
+
+  .unit-placeholder {
+    font-size: 14px;
+    color: var(--el-text-color-placeholder);
+  }
+</style>
